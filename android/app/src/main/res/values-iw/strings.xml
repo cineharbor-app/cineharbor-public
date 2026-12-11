@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hebrew (Android names Hebrew "iw" in resource folders on every version). Same names as values/strings.xml. -->
+<resources>
+    <string name="offline_title">בטלפון</string>
+    <string name="offline_room">פנוי בטלפון: %1$s · ההעתקים תופסים %2$s</string>
+    <string name="offline_delete_watched">מחק את מה שנצפה</string>
+    <string name="offline_delete_all">מחק הכל</string>
+    <string name="offline_delete">מחק</string>
+    <string name="offline_undo">בטל</string>
+    <plurals name="offline_deleted">
+        <item quantity="one">נמחק פריט אחד</item>
+        <item quantity="two">נמחקו 2 פריטים</item>
+        <item quantity="other">נמחקו %d פריטים</item>
+    </plurals>
+    <string name="offline_empty">עדיין אין כלום בטלפון. בעמוד של סרט או סדרה, הקש \"לקחת לטיסה\": זה יועתק לכאן ב-Wi-Fi.</string>
+    <string name="offline_on_phone">בטלפון · %1$s</string>
+    <string name="offline_watched_state">בטלפון · נצפה · %1$s</string>
+    <string name="offline_copying">מועתק לטלפון · %1$d%%</string>
+    <string name="offline_waiting_wifi">ממתין ל-Wi-Fi (גלישה סלולרית רק אם תבקש)</string>
+    <string name="offline_preparing">בהכנה במחשב · %1$d%%</string>
+    <string name="offline_failed">המחשב לא הצליח להכין את זה. בקש שוב מהעמוד שלו.</string>
+    <string name="offline_cannot_play">אי אפשר לנגן את ההעתק הזה. מחק אותו וקח אותו שוב מהעמוד שלו.</string>
+    <string name="offline_sub_he">עברית</string>
+    <string name="offline_sub_en">אנגלית</string>
+    <string name="offline_new_subs">כתוביות חדשות: %1$s</string>
+    <string name="offline_channel">העתקים לטיסה</string>
+    <string name="offline_copying_title">מעתיק לטלפון</string>
+    <string name="offline_pause">השהה</string>
+    <plurals name="offline_ready">
+        <item quantity="one">פריט אחד בטלפון, מוכן בלי אינטרנט</item>
+        <item quantity="two">2 פריטים בטלפון, מוכנים בלי אינטרנט</item>
+        <item quantity="other">%d פריטים בטלפון, מוכנים בלי אינטרנט</item>
+    </plurals>
+    <string name="offline_ready_text">פתח את CineHarbor כדי לצפות, גם במטוס.</string>
+    <string name="offline_no_room_title">אין מקום בטלפון</string>
+    <string name="offline_no_room_text">\u2068%1$s\u2069 ממתין: פנה מקום בטלפון (ההעתקה תמיד משאירה 2 GB פנויים).</string>
+    <string name="offline_close_player">סגור את הנגן</string>
+    <string name="offline_copying_now">מעתיק לטלפון…</string>
+    <plurals name="offline_copied_now">
+        <item quantity="one">הועתק עכשיו פריט אחד לטלפון</item>
+        <item quantity="two">הועתקו עכשיו 2 פריטים לטלפון</item>
+        <item quantity="other">הועתקו עכשיו %d פריטים לטלפון</item>
+    </plurals>
+    <string name="offline_last_try">ניסיון ההעתקה האחרון ב-\u2068%1$s\u2069: %2$s</string>
+    <string name="offline_end_copied">הועתק כל מה שהיה מוכן.</string>
+    <string name="offline_end_nothing_to_copy">עוד לא היה כלום מוכן במחשב. הטלפון בודק שוב כל דקה.</string>
+    <string name="offline_end_busy">העתקה אחרת כבר רצה.</string>
+    <string name="offline_end_paused">הושהה. הקש \"להעתיק עכשיו\" כדי להמשיך.</string>
+    <string name="offline_end_no_wifi">הטלפון לא היה מחובר ל-Wi-Fi. העתקה אף פעם לא בגלישה סלולרית; היא תמשיך לבד ב-Wi-Fi.</string>
+    <string name="offline_end_no_address">האפליקציה לא יודעת את כתובת המחשב. פתח את CineHarbor פעם אחת בבית.</string>
+    <string name="offline_end_old_core">ה-CineHarbor במחשב ישן מדי להעתקים. עדכן אותו.</string>
+    <string name="offline_end_sign_in">המחשב ביקש להתחבר שוב. פתח את CineHarbor והתחבר.</string>
+    <string name="offline_end_list_failed">המחשב לא ענה. הטלפון ינסה שוב בעוד כמה דקות.</string>
+    <string name="offline_end_no_room">אין מקום בטלפון. פנה מקום.</string>
+    <string name="offline_end_copy_failed">העתקה נעצרה באמצע. היא תמשיך משם בעוד כמה דקות.</string>
+    <string name="offline_end_stopped">אנדרואיד עצר אותה. היא תנסה שוב לבד.</string>
+    <string name="offline_end_error">משהו השתבש. הטלפון ינסה שוב בעוד כמה דקות.</string>
+    <string name="offline_copy_mobile">העתק בגלישה סלולרית (%1$s מחבילת הגלישה)</string>
+    <string name="offline_stop_mobile">עצור את ההעתקה בגלישה סלולרית</string>
+    <string name="offline_end_roaming">נעצר: הטלפון בנדידה. העתקה בגלישה סלולרית לא רצה בחו״ל.</string>
+    <string name="offline_ctrl_episode">עונה %1$d · פרק %2$d</string>
+    <string name="offline_ctrl_movie">בטלפון</string>
+    <string name="offline_ctrl_rew">אחורה 10 שניות</string>
+    <string name="offline_ctrl_ffwd">קדימה 30 שניות</string>
+    <string name="offline_ctrl_play">נגן</string>
+    <string name="offline_ctrl_pause">השהה</string>
+    <string name="offline_ctrl_next">הפרק הבא</string>
+</resources>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Words of the native "On the phone" screen, its player and its notifications (the rest of the app's words are in
+     its code, in both languages at once). Hebrew: values-iw. Plain words, no engine names. -->
+<resources>
+    <string name="offline_title">On the phone</string>
+    <string name="offline_room">Free on the phone: %1$s · The copies take %2$s</string>
+    <string name="offline_delete_watched">Delete what was watched</string>
+    <string name="offline_delete_all">Delete all</string>
+    <string name="offline_delete">Delete</string>
+    <string name="offline_undo">Undo</string>
+    <plurals name="offline_deleted">
+        <item quantity="one">1 deleted</item>
+        <item quantity="other">%d deleted</item>
+    </plurals>
+    <string name="offline_empty">Nothing on the phone yet. On a film\'s or a show\'s page, tap \"Take on a flight\": it is copied here over Wi-Fi.</string>
+    <string name="offline_on_phone">On the phone · %1$s</string>
+    <string name="offline_watched_state">On the phone · Watched · %1$s</string>
+    <string name="offline_copying">Copying to the phone · %1$d%%</string>
+    <string name="offline_waiting_wifi">Waiting for Wi-Fi (mobile data only if you tap it)</string>
+    <string name="offline_preparing">Being prepared on the Mac · %1$d%%</string>
+    <string name="offline_failed">The Mac could not prepare it. Ask again from its page.</string>
+    <string name="offline_cannot_play">This copy cannot be played. Delete it and take it again from its page.</string>
+    <string name="offline_sub_he">Hebrew</string>
+    <string name="offline_sub_en">English</string>
+    <string name="offline_new_subs">New subtitles: %1$s</string>
+    <string name="offline_channel">Copies for a flight</string>
+    <string name="offline_copying_title">Copying to the phone</string>
+    <string name="offline_pause">Pause</string>
+    <plurals name="offline_ready">
+        <item quantity="one">1 title is on the phone, ready with no internet</item>
+        <item quantity="other">%d titles are on the phone, ready with no internet</item>
+    </plurals>
+    <string name="offline_ready_text">Open CineHarbor to watch them, also on a plane.</string>
+    <string name="offline_no_room_title">No room on the phone</string>
+    <string name="offline_no_room_text">%1$s waits: free some space on the phone (copies always leave 2 GB free).</string>
+    <string name="offline_close_player">Close the player</string>
+    <string name="offline_copying_now">Copying to the phone…</string>
+    <plurals name="offline_copied_now">
+        <item quantity="one">Copied 1 to the phone just now</item>
+        <item quantity="other">Copied %d to the phone just now</item>
+    </plurals>
+    <string name="offline_last_try">The last copy try at %1$s: %2$s</string>
+    <string name="offline_end_copied">it copied what was ready.</string>
+    <string name="offline_end_nothing_to_copy">nothing was ready on the Mac yet. The phone looks again every minute.</string>
+    <string name="offline_end_busy">another copy was under way.</string>
+    <string name="offline_end_paused">paused. Tap Copy now to go on.</string>
+    <string name="offline_end_no_wifi">the phone was not on Wi-Fi. Copies never use mobile data; it goes on by itself on Wi-Fi.</string>
+    <string name="offline_end_no_address">the app does not know the Mac\'s address. Open CineHarbor once at home.</string>
+    <string name="offline_end_old_core">the Mac\'s CineHarbor is too old for copies. Update it.</string>
+    <string name="offline_end_sign_in">the Mac asked to sign in again. Open CineHarbor and sign in.</string>
+    <string name="offline_end_list_failed">the Mac did not answer. The phone tries again in a few minutes.</string>
+    <string name="offline_end_no_room">no room on the phone. Free some space.</string>
+    <string name="offline_end_copy_failed">a copy stopped in the middle. It goes on from there in a few minutes.</string>
+    <string name="offline_end_stopped">Android stopped it. It tries again by itself.</string>
+    <string name="offline_end_error">something went wrong. The phone tries again in a few minutes.</string>
+    <string name="offline_copy_mobile">Copy on mobile data (%1$s of your data plan)</string>
+    <string name="offline_stop_mobile">Stop copying on mobile data</string>
+    <string name="offline_end_roaming">Stopped: the phone is roaming. Copying on mobile data never runs abroad.</string>
+    <string name="offline_ctrl_episode">Season %1$d · Episode %2$d</string>
+    <string name="offline_ctrl_movie">On the phone</string>
+    <string name="offline_ctrl_rew">Back 10 seconds</string>
+    <string name="offline_ctrl_ffwd">Forward 30 seconds</string>
+    <string name="offline_ctrl_play">Play</string>
+    <string name="offline_ctrl_pause">Pause</string>
+    <string name="offline_ctrl_next">Next episode</string>
+</resources>

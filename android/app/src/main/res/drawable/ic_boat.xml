@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The cute boat from the Telegram icon, in the adaptive icon's safe zone (108dp canvas). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- mast + flag -->
+    <path android:fillColor="#8A5A2B" android:pathData="M53,28h2.4v40h-2.4z" />
+    <path android:fillColor="#FF5A7A" android:pathData="M55.4,28L65,31.2L55.4,34.6Z" />
+    <!-- film-strip sail -->
+    <path android:fillColor="#FFFFFF" android:pathData="M52.6,33 C41,43 35,54 34.6,67 L52.6,67 Z" />
+    <path android:fillColor="#5B6BD6" android:pathData="M44,46h7v5h-7z M41,53h10v5h-10z M38.5,60h12.5v5h-12.5z" />
+    <path android:fillColor="#FFE7A8" android:pathData="M56.4,38 C65,46 69,56 70,67 L56.4,67 Z" />
+    <!-- hull with a smile -->
+    <path android:fillColor="#FFC531" android:pathData="M30,67 H78 C76,78 67,84 54,84 C41,84 32,78 30,67 Z" />
+    <path android:fillColor="#2B1D0E" android:pathData="M45,72.5 a2.2,2.6 0 1,0 0.01,0 Z M63,72.5 a2.2,2.6 0 1,0 0.01,0 Z" />
+    <path android:strokeColor="#2B1D0E" android:strokeWidth="1.6" android:strokeLineCap="round" android:pathData="M51,76.5 Q54,79.5 57,76.5" />
+    <!-- waves -->
+    <path android:fillColor="#3FB6D9" android:pathData="M18,82 C24,78 30,78 36,82 S48,86 54,82 S66,78 72,82 S84,86 90,82 V92 H18 Z" />
+</vector>

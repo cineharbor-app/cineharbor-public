@@ -1,0 +1,14 @@
+node_modules/
+dist/
+release/
+*.log
+.DS_Store
+.env
+core/public/
+.devdata/
+web-shots/
+
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/

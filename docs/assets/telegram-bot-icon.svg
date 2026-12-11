@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#2a3a8c"/>
+      <stop offset="0.6" stop-color="#151d4a"/>
+      <stop offset="1" stop-color="#0b0f26"/>
+    </radialGradient>
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd24a"/>
+      <stop offset="1" stop-color="#f29a0e"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3fb6d9"/>
+      <stop offset="1" stop-color="#1d6fa3"/>
+    </linearGradient>
+    <linearGradient id="sea2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a8fc0"/>
+      <stop offset="1" stop-color="#16507d"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#sky)"/>
+
+  <!-- stars -->
+  <g fill="#fff3c4">
+    <circle cx="110" cy="120" r="5"/><circle cx="150" cy="80" r="3"/><circle cx="395" cy="105" r="4"/>
+    <circle cx="430" cy="160" r="3"/><circle cx="85" cy="200" r="3"/><circle cx="360" cy="70" r="2.5"/>
+  </g>
+  <path d="M410 215 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6z" fill="#ffe28a"/>
+  <path d="M120 255 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4z" fill="#ffe28a"/>
+
+  <!-- moon -->
+  <circle cx="395" cy="118" r="0" fill="none"/>
+
+  <g transform="translate(256 280) scale(1.18) translate(-256 -280)">
+  <!-- mast -->
+  <rect x="250" y="112" width="12" height="230" rx="6" fill="#8a5a2b"/>
+  <!-- flag: play triangle -->
+  <path d="M262 112 L310 128 L262 146 Z" fill="#ff5a7a"/>
+
+  <!-- film-strip sail -->
+  <g>
+    <path d="M246 140 C 190 190, 160 250, 158 318 L 246 318 Z" fill="#ffffff"/>
+    <path d="M246 140 C 190 190, 160 250, 158 318 L 246 318 Z" fill="none" stroke="#e6e9f5" stroke-width="2"/>
+    <!-- frames -->
+    <g fill="#5b6bd6" opacity="0.9">
+      <rect x="205" y="200" width="30" height="24" rx="4"/>
+      <rect x="190" y="234" width="45" height="26" rx="4"/>
+      <rect x="178" y="270" width="57" height="30" rx="4"/>
+    </g>
+    <!-- perforations -->
+    <g fill="#2b346b">
+      <rect x="236" y="168" width="6" height="8" rx="2"/><rect x="236" y="190" width="6" height="8" rx="2"/>
+      <rect x="236" y="212" width="6" height="8" rx="2"/><rect x="236" y="234" width="6" height="8" rx="2"/>
+      <rect x="236" y="256" width="6" height="8" rx="2"/><rect x="236" y="278" width="6" height="8" rx="2"/>
+      <rect x="236" y="300" width="6" height="8" rx="2"/>
+    </g>
+  </g>
+  <!-- small right sail -->
+  <path d="M266 170 C 310 210, 330 260, 334 318 L 266 318 Z" fill="#ffe7a8"/>
+
+  <!-- hull with cute face -->
+  <path d="M120 318 H 392 C 380 372, 330 402, 256 402 C 182 402, 132 372, 120 318 Z" fill="url(#hull)"/>
+  <path d="M120 318 H 392" stroke="#ffe9a3" stroke-width="8" stroke-linecap="round"/>
+  <!-- eyes -->
+  <ellipse cx="215" cy="350" rx="11" ry="13" fill="#2b1d0e"/>
+  <ellipse cx="297" cy="350" rx="11" ry="13" fill="#2b1d0e"/>
+  <circle cx="219" cy="345" r="4" fill="#fff"/>
+  <circle cx="301" cy="345" r="4" fill="#fff"/>
+  <!-- blush -->
+  <ellipse cx="190" cy="370" rx="14" ry="8" fill="#ff7a8a" opacity="0.6"/>
+  <ellipse cx="322" cy="370" rx="14" ry="8" fill="#ff7a8a" opacity="0.6"/>
+  <!-- smile -->
+  <path d="M240 366 Q 256 382 272 366" fill="none" stroke="#2b1d0e" stroke-width="6" stroke-linecap="round"/>
+
+  </g>
+  <!-- waves -->
+  <path d="M0 418 C 40 398, 80 398, 120 418 S 200 438, 240 418 S 320 398, 360 418 S 440 438, 512 418 V 512 H 0 Z" fill="url(#sea)"/>
+  <path d="M0 452 C 50 434, 90 434, 140 452 S 230 470, 280 452 S 370 434, 420 452 S 480 468, 512 454 V 512 H 0 Z" fill="url(#sea2)"/>
+  <g fill="none" stroke="#bfeeff" stroke-width="5" stroke-linecap="round" opacity="0.8">
+    <path d="M70 430 q 14 -8 28 0"/>
+    <path d="M400 432 q 14 -8 28 0"/>
+    <path d="M220 474 q 14 -8 28 0"/>
+  </g>
+</svg>

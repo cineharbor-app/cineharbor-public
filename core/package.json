@@ -1,0 +1,26 @@
+{
+  "name": "@cineharbor/core",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "CINEHARBOR_DATA_DIR=../.devdata tsx watch src/index.ts",
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/cineharbor.mjs --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\"",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-timeout=600000 --import tsx test/*.test.ts 'test/sites/**/*.test.ts'",
+    "test:integration": "tsx test/integration/stack.it.ts"
+  },
+  "dependencies": {
+    "@fastify/static": "^10.1.8",
+    "fastify": "^5.6.0",
+    "node-html-parser": "7.0.1",
+    "ws": "^8.22.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3"
+  }
+}

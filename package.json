@@ -1,0 +1,17 @@
+{
+  "name": "cineharbor",
+  "private": true,
+  "license": "MIT",
+  "version": "0.9.419",
+  "workspaces": ["core", "web"],
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "dev": "npm run dev -w core & npm run dev -w web",
+    "build": "npm run build -w web && npm run build -w core",
+    "typecheck": "npm run typecheck -w core && npm run typecheck -w web",
+    "test": "npm test -w core && node --test --test-timeout=600000 'tools/shots/*.test.mjs' 'tools/shots/sites/*/*.test.mjs' 'tools/publish/*.test.mjs'",
+    "check": "npm run typecheck && npm test && npm run build",
+    "shots": "node tools/shots/shots.mjs",
+    "shots:drive": "node --test tools/shots/drive/ 'tools/shots/sites/*/drive/*.test.mjs'"
+  }
+}
