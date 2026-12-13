@@ -999,6 +999,12 @@ const shared: Strings = {
     languages: { he: 'עברית', en: 'אנגלית' },
   },
   updates: {
+    ownInstaller: {
+      title: 'פקודת ההתקנה שלך',
+      help: 'ל-Mac חדש, או כדי להתקין מחדש מההתחלה: הדבק אותה ב-Terminal של אותו Mac. היא מתקינה את החבילה שלך, לא את הציבורית. שמור עותק גם במקום אחר (הערה בטלפון): היא מופיעה רק כאן.',
+      copy: 'העתק',
+      copied: 'הועתק',
+    },
     title: 'עדכונים',
     current: 'גרסה מותקנת',
     available: 'גרסה {{v}} של CineHarbor ל-Mac זמינה',

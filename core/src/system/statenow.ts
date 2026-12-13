@@ -196,6 +196,7 @@ export interface StateNowInput {
 type UpdaterNow = {
   state: string;
   packages?: 'private' | 'public';
+  readFrom?: 'own root' | 'top' | 'public' | null;
   error?: string | null;
   latest?: string | null;
   available?: boolean;
@@ -897,7 +898,7 @@ export function stateNow(d: StateNowInput): StateLine[] {
     // The version on offer is the one the launcher rolled back: it is never installed again, so it is not "waiting".
     const failed = !!u.rolledBack && u.latest === u.rolledBack;
     const offer = failed ? ` (version ${u.rolledBack} failed to start and was rolled back)` : u.available ? ` (version ${u.latest ?? '?'} waiting)` : '';
-    const detail = [u.error ? `not installed: ${u.error}` : '', u.rolledBack && !failed ? `version ${u.rolledBack} failed to start and was rolled back` : ''].filter(Boolean).join('; ');
+    const detail = [u.readFrom ? `read from ${u.readFrom === 'own root' ? 'its own root' : u.readFrom === 'top' ? 'the channels at the top' : 'the public channels'}` : '', u.error ? `not installed: ${u.error}` : '', u.rolledBack && !failed ? `version ${u.rolledBack} failed to start and was rolled back` : ''].filter(Boolean).join('; ');
     const waits = u.waitingFor ? `${u.state === 'restarting' ? 'the restart' : 'the install'} waits for ${u.waitingFor === 'viewing' ? 'a viewing' : u.waitingFor}` : null;
     lines.push({
       machine: 'Updates',
@@ -1760,6 +1761,10 @@ export async function readStateNow(d: {
       latest: u.latest,
       available: u.available,
       channel: u.channel,
+      // Which packages this Mac takes, and where its last check read (updater.ts): said in the line, not only in the
+      // report's Updates section (0.9.421 printed them only there).
+      packages: u.packages,
+      readFrom: u.readFrom,
       rolledBack: u.rolledBack,
       waitingFor: u.waitingFor,
       waitingSince: d.updater.waitingSince?.() ?? null,

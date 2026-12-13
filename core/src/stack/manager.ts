@@ -14,7 +14,7 @@ import { ArrClient } from '../engines/arr.ts';
 import { QbitClient } from '../engines/qbittorrent.ts';
 import { provision, type Engines } from '../engines/provision.ts';
 import { recommendedNordServer } from '../vpn/nordvpn.ts';
-import { supportsHardlinks } from '../system/hardlinks.ts';
+import { hardlinksWork } from '../system/hardlinks.ts';
 import { diskInfo, libraryCopiesIn, listDisks, makeDirOnDiskAsync, renamedLibraryDisk, sameVolumeId, volumeMounted, type Disk } from '../system/disks.ts';
 import { hostVpnActive } from '../system/hostvpn.ts';
 import { BazarrClient, provisionBazarr, readBazarrApiKey } from '../engines/bazarr.ts';
@@ -1265,8 +1265,12 @@ export class StackManager {
     if (seen === 'away') throw new Error(`library_disk_missing: ${disks.filter((d) => !this.mounted(d.root)).map((d) => d.root.split('/')[2] ?? d.root).join(', ')}`);
 
     this.phase = 'configuring';
-    const hardlinks = supportsHardlinks(settings.libraryRoot);
-    // Which case it is, at every start: what qBittorrent is set to below (provision) follows from it.
+    // Which case it is, at every start: what qBittorrent is set to below (provision) follows from it. Not told within
+    // its limit (a write macOS holds): taken as hard links, the Mac's own formats: the other case would stop finished
+    // downloads seeding, which a private site counts against the account (rule 5: nothing is given up on a guess).
+    const found = settings.libraryRoot ? await hardlinksWork(settings.libraryRoot) : false;
+    if (found === null) this.log('Library disk: whether it has hard links could not be told within 20 s (a write held by macOS?); taken as yes, as on the Mac\'s own formats');
+    const hardlinks = found !== false;
     if (!hardlinks) this.log('Library disk has no hardlinks (exFAT?): downloads stop seeding when complete so imports are instant');
     else this.log('Library disk has hard links: finished downloads keep sharing until ratio 1 or 24 hours, and an import is a second name for the same file (no extra space)');
     const run = () =>

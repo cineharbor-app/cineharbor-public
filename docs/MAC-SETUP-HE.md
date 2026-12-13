@@ -97,7 +97,7 @@ curl -fsSL https://updates.cineharbor.app/install.sh | bash
 <div dir="ltr">
 
 ```
-==> Installing CineHarbor 0.9.419
+==> Installing CineHarbor 0.9.425
 ==> Starting service…
 ==> CineHarbor is running: http://localhost:8480
 ```
@@ -123,13 +123,13 @@ curl -fsSL https://updates.cineharbor.app/install.sh | bash
 1. מורידים את החבילה לתיקייה Downloads:
 
 ```bash
-cd ~/Downloads && curl -fLO https://updates.cineharbor.app/public/releases/cineharbor-0.9.419-darwin-arm64.tar.gz
+cd ~/Downloads && curl -fLO https://updates.cineharbor.app/public/releases/cineharbor-0.9.425-darwin-arm64.tar.gz
 ```
 
 2. מתקינים אותה. הפקודה בודקת קודם את החתימה של החבילה מול אתר העדכונים, ומתקינה רק חבילה שהחתימה שלה נכונה ושהגיעה שלמה:
 
 ```bash
-CINEHARBOR_TARBALL=~/Downloads/cineharbor-0.9.419-darwin-arm64.tar.gz bash <(curl -fsSL https://updates.cineharbor.app/install.sh)
+CINEHARBOR_TARBALL=~/Downloads/cineharbor-0.9.425-darwin-arm64.tar.gz bash <(curl -fsSL https://updates.cineharbor.app/install.sh)
 ```
 
 אם כתוב *"signature is not right"* או *"does not match its manifest"*, החבילה השתנתה או לא ירדה שלמה, ושום דבר לא הותקן: מחק אותה והורד שוב.
@@ -297,7 +297,7 @@ http://<שם-המחשב>.local:8480
 - **אתר העדכונים** (updates.cineharbor.app) — כל 6 שעות, בקשה לרשימת הגרסאות, בלי שום פרט עליך. משם יורדים גם העדכונים ואפליקציית האנדרואיד.
 - **בהתקנה ובעדכונים** — המנועים עצמם מאתרי ההורדה שלהם (Docker Hub, ‏GitHub, ‏LinuxServer).
 - **מידע על סרטים וסדרות** — TMDB (חיפוש, פוסטרים ותקצירים), IMDb (קובץ דירוגים ציבורי), ושרתי המידע של מנועי הסרטים והסדרות (Radarr ו-Sonarr).
-- **אתרי הטורנטים** — כמה אתרים ציבוריים מוגדרים מראש, ואתר פרטי אם חיברת אחד.
+- **אתרי הטורנטים** — כמה אתרים ציבוריים שמוגדרים מראש.
 - **אנשים אחרים שמורידים ומשתפים את אותו קובץ** — הם רואים את הכתובת של ה-VPN, או את כתובת הבית אם אין VPN.
 - **אתרי הכתוביות** — Wizdom ו-YIFY תמיד, והאתרים שחיברת.
 - **השירותים שאתה מחבר** — Plex, ספק ה-VPN, ‏Google (רק כשלוחצים "תרגם לעברית": הכתובית נשלחת לתרגום), Telegram (אם חיברת בוט: ההודעות עוברות דרכו), Cloudflare (אם הפעלת גישה מחוץ לבית), ו-GitHub (רק אם הגדרת שליחה של יומן המערכת לריפו שלך).
@@ -312,7 +312,7 @@ http://<שם-המחשב>.local:8480
 
 ## כשמשהו לא עובד
 
-**הכי פשוט:** ב-**הגדרות ← יומן מערכת ← הורד יומן מערכת**. שלח את הקובץ למי שנתן לך גישה. סיסמאות, מפתחות וכתובות כבר מוסרים ממנו אוטומטית, אבל כדאי להציץ בו לפני ששולחים.
+**הכי פשוט:** ב-**הגדרות ← יומן מערכת ← הורד יומן מערכת**. צרף את הקובץ לדיווח ב-GitHub (ראה "עזרה" למטה). סיסמאות, מפתחות וכתובות כבר מוסרים ממנו אוטומטית, אבל כדאי להציץ בו לפני ששולחים.
 
 **שליחה ישירה ל-GitHub (לא חובה):** במקום להוריד ולשלוח קובץ, היומן יכול להישמר בריפו פרטי ב-GitHub שלך, לבד, כל 12 שעות. ההגדרה בכרטיס **יומן מערכת**, בשלושה שלבים:
 
@@ -397,6 +397,6 @@ bash "$HOME/Library/Application Support/CineHarbor/app/current/uninstall.sh" --p
 
 ## עזרה
 
-שאלות, תקלות והצעות: פנה למי שנתן לך גישה. צרף את יומן המערכת (ראה "כשמשהו לא עובד").
+שאלות, תקלות והצעות: פתח דיווח (Issue) במאגר של CineHarbor ב-GitHub, <span dir="ltr">https://github.com/cineharbor-app/cineharbor-public/issues</span>. צרף את יומן המערכת (ראה "כשמשהו לא עובד"), ובדוק קודם שאין בו פרטים שאתה לא רוצה לשתף.
 
 </div>

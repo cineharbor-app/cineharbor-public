@@ -7,7 +7,7 @@ import type { StateStore } from '../discovery/candidates.ts';
 import type { SettingsStore } from '../settings.ts';
 import type { StackManager } from '../stack/manager.ts';
 import { diskInfo, listDisks, volumeMounted, type Disk } from './disks.ts';
-import { supportsHardlinks } from './hardlinks.ts';
+import { hardlinksWork } from './hardlinks.ts';
 import { plexRunning, quitPlex, startPlex } from './plexapp.ts';
 
 const run = promisify(execFile);
@@ -374,13 +374,17 @@ export class LibraryMigration {
     const source = sourceDisk(disks, this.settings.get().libraryRoot);
     const inUse = this.otherLibraryMounts();
     const targets = source
-      ? disks
-          .filter((d) => d.external && d.mountPoint !== source.mountPoint && !inUse.includes(d.mountPoint))
-          .map((d) => {
-            const writable = !d.readOnly && MAC_FORMATS.has(d.fsType ?? '');
-            const problem = s.target === d.mountPoint ? null : targetProblem(d, source, visibleEntries(d.mountPoint), writable && supportsHardlinks(d.mountPoint));
-            return { name: d.name, mount: d.mountPoint, fsType: d.fsType, freeBytes: d.availableBytes, sizeBytes: d.sizeBytes, problem };
-          })
+      ? await Promise.all(
+          disks
+            .filter((d) => d.external && d.mountPoint !== source.mountPoint && !inUse.includes(d.mountPoint))
+            .map(async (d) => {
+              const writable = !d.readOnly && MAC_FORMATS.has(d.fsType ?? '');
+              // Not told within its limit counts as no hard links: a disk that cannot be checked is not offered.
+              const links = s.target === d.mountPoint || !writable ? false : (await hardlinksWork(d.mountPoint, 10_000)) === true;
+              const problem = s.target === d.mountPoint ? null : targetProblem(d, source, visibleEntries(d.mountPoint), writable && links);
+              return { name: d.name, mount: d.mountPoint, fsType: d.fsType, freeBytes: d.availableBytes, sizeBytes: d.sizeBytes, problem };
+            }),
+        )
       : [];
     const target = disks.find((d) => d.mountPoint === s.target);
     const copiedBytes = target && s.targetBaseBytes != null ? Math.max(0, target.usedBytes - s.targetBaseBytes) : undefined;
@@ -446,7 +450,8 @@ export class LibraryMigration {
     if (!source) throw new Error('library_not_on_external_disk');
     if (!target || target.mountPoint === source.mountPoint) throw new Error('target_not_found');
     if (this.otherLibraryMounts().includes(target.mountPoint)) throw new Error('target_in_use');
-    const problem = targetProblem(target, source, visibleEntries(target.mountPoint), supportsHardlinks(target.mountPoint));
+    // "Could not tell" (a write macOS holds) is no: nothing is copied to a disk that could not be checked.
+    const problem = targetProblem(target, source, visibleEntries(target.mountPoint), (await hardlinksWork(target.mountPoint)) === true);
     if (problem) throw new Error(problem);
     this.state.set(KEY, {
       ...this.duties(s),

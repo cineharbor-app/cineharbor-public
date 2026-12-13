@@ -185,7 +185,7 @@ test('the rules themselves: Host with a final dot, an uppercase name, and a bad 
   assert.equal(judge('GET', { 'user-agent': CHROME }, null), null, 'no Host at all (HTTP/1.0)');
 });
 
-test('through the real server, while both checks only report: a rebound name and a change from another site are only counted, the IP answered, a POST with no Origin goes through', async () => {
+test('through the real server: a rebound name only counted, a change from another site refused, the IP answered, a POST with no Origin goes through', async () => {
   const { buildServer } = await import('../src/server.ts');
   const { openDb } = await import('../src/db.ts');
   const built = await buildServer(openDb(':memory:'), { logger: false });
@@ -194,9 +194,9 @@ test('through the real server, while both checks only report: a rebound name and
   assert.equal((await app.inject({ url: '/api/version', headers: page('192.168.1.20:8480') })).statusCode, 200);
   assert.equal((await app.inject({ url: '/api/health', headers: { host: 'localhost:8480', 'user-agent': 'curl/8.7.1' } })).statusCode, 200);
   const foreign = await app.inject({ method: 'POST', url: '/api/diagnostics/remote', headers: { ...page('192.168.1.20:8480'), origin: 'https://attacker.example.com', 'content-type': 'application/json' }, payload: '{"token":"x"}' });
-  assert.notEqual(foreign.statusCode, 403, 'the change check only reports in this release');
+  assert.equal(foreign.statusCode, 403, 'the change check refuses');
   const state = (await app.inject({ url: '/api/state' })).json() as { lines: { machine: string; state: string }[] };
-  assert.match(state.lines.find((l) => l.machine === 'Address check')?.state ?? '', /^Host check reports only; nothing refused; the Host check would have refused 1 since .*; the change check would have refused 1 since .*origin_mismatch on POST \/api\/diagnostics\/remote \(host: ip, origin: other \.com\)/);
+  assert.match(state.lines.find((l) => l.machine === 'Address check')?.state ?? '', /^Host check reports only; refused 1 .*; the Host check would have refused 1 since /);
   await app.close();
   assert.equal(guardRecordNow(() => null), null, 'a closed server’s guard is no longer read as the running one');
 });
@@ -207,7 +207,7 @@ test('the handed-over page is guarded too', async () => {
   const db = openDb(path.join(fs.mkdtempSync(path.join(top, 'ho-')), 'cineharbor.db'));
   const { app, stop } = await buildHandedOver({ db, docker: async () => '', uuid: async () => 'AAAA', restart: () => {}, log: () => {} });
   assert.equal((await app.inject({ url: '/api/settings', headers: page('evil-rebind.example.net:8480') })).statusCode, 200, 'counted only, as in the whole Core');
-  assert.notEqual((await app.inject({ method: 'POST', url: '/api/move-mac/undo', headers: { ...page('192.168.1.20:8480'), origin: 'https://attacker.example.com' } })).statusCode, 403, 'counted only, as in the whole Core');
+  assert.equal((await app.inject({ method: 'POST', url: '/api/move-mac/undo', headers: { ...page('192.168.1.20:8480'), origin: 'https://attacker.example.com' } })).statusCode, 403, 'refused, as in the whole Core');
   assert.equal((await app.inject({ url: '/api/settings', headers: page('studio-mini.local:8480') })).statusCode, 200);
   const state = (await app.inject({ url: '/api/state' })).json() as { lines: { machine: string; state: string }[] };
   assert.match(state.lines.find((l) => l.machine === 'Address check')?.state ?? '', /would have refused 1/);
@@ -346,25 +346,22 @@ test('an Access app an older setup made keeps the owner’s own settings: only t
   assert.ok(failed.sent.some((s) => /policies/.test(s.url) && s.method === 'POST'));
 });
 
-test('the change check only reports unless switched on (0.9.416, after a black screen away from home): a change of another site is answered and counted by the shapes of both addresses', async () => {
-  let t = Date.parse('2026-12-10T16:00:00Z');
+test('the change check refuses by default (0.9.424, after three days of reports in which it would have refused nothing of the owner\'s); a stored "report" turns it back to counting only', async () => {
+  let t = Date.parse('2026-12-13T16:00:00Z');
   const { app, store, logs, g } = guarded({ 'remote.domain': 'example-family.org', [ORIGIN_RULE_MODE_KEY]: null }, () => t);
   store.delete(ORIGIN_RULE_MODE_KEY);
+  assert.equal((await app.inject({ method: 'POST', url: '/api/remote/disable', headers: { ...page(TUNNEL), origin: 'https://attacker.example.com', 'cf-access-jwt-assertion': 'a' } })).statusCode, 403);
+  assert.equal((await app.inject({ method: 'POST', url: '/api/remote/disable', headers: { ...page(TUNNEL), 'sec-fetch-site': 'cross-site', 'cf-access-jwt-assertion': 'a' } })).statusCode, 403);
+  assert.equal((await app.inject({ method: 'POST', url: '/api/remote/disable', headers: same('192.168.1.20:8480') })).statusCode, 200, 'its own page is never refused');
+  // Back to counting only, on one Mac, by its stored value: answered and counted by the shapes of both addresses.
+  store.set(ORIGIN_RULE_MODE_KEY, 'report');
+  t += 10 * 60_000;
   assert.equal((await app.inject({ method: 'POST', url: '/api/remote/disable', headers: { ...page(TUNNEL), origin: 'https://attacker.example.com', 'cf-access-jwt-assertion': 'a' } })).statusCode, 200);
-  assert.equal((await app.inject({ method: 'POST', url: '/api/remote/disable', headers: { ...page(TUNNEL), 'sec-fetch-site': 'cross-site', 'cf-access-jwt-assertion': 'a' } })).statusCode, 200);
-  assert.equal((await app.inject({ method: 'POST', url: '/api/remote/disable', headers: same('192.168.1.20:8480') })).statusCode, 200, 'its own page is never counted');
   g.flush();
   const rec = store.get(HOSTGUARD_KEY) as Rec;
-  assert.equal(rec.refused, 0);
-  assert.equal(rec.wouldOrigin?.count, 2);
-  assert.equal(rec.wouldOrigin?.code, 'cross_site');
+  assert.equal(rec.wouldOrigin?.count, 1);
   assert.equal(rec.wouldOrigin?.host, 'tunnel');
   assert.ok(logs.some((l) => /would refuse POST \/api\/remote\/disable \(origin_mismatch; host: tunnel, origin: other \.com\); the change check only reports/.test(l)), logs.join('\n'));
   assert.ok(!logs.join('\n').includes('attacker.example.com'), 'the shape only, never the address');
-  const line = hostGuardLine(rec, t)!;
-  assert.match(line.state, /the change check would have refused 2 since 2026-12-10T16:00:00/);
-  assert.deepEqual(line.broken, []);
-  store.set(ORIGIN_RULE_MODE_KEY, 'enforce');
-  t += 10_000;
-  assert.equal((await app.inject({ method: 'POST', url: '/api/remote/disable', headers: { ...page(TUNNEL), origin: 'https://attacker.example.com' } })).statusCode, 403, 'switched on for one Mac by its stored value');
+  assert.match(hostGuardLine(rec, t)!.state, /the change check would have refused 1 since/);
 });

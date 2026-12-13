@@ -7,6 +7,10 @@ export async function updateRoutes(app: FastifyInstance, opts: { updater: Update
 
   app.get('/api/update/status', async () => updater.status());
 
+  // The owner's own install command (Settings → Updates): its own route, so that the address under his root is in no
+  // report and no State now (they print the status).
+  app.get('/api/update/own-installer', async () => ({ command: updater.ownInstaller() }));
+
   app.get('/api/changelog', async () => CHANGELOG);
 
   app.post('/api/update/check', async () => {

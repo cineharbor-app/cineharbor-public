@@ -31,6 +31,9 @@ export type Channel = 'stable' | 'beta';
  * Which packages this Mac takes: `private`, a build with a private site, from the channels at the top (/beta, /stable); `public`, with no private site, from /public/beta and /public/stable.
  */
 export type Packages = 'private' | 'public';
+/** Where a check found its channel: the owner's own root, the channels at the top, or the public ones. */
+export type ReadFrom = 'own root' | 'top' | 'public';
+const READ_FROM_KEY = 'update.readFrom';
 /** Stored once the site is seen set up on this Mac: from then on it takes the owner's packages for good. */
 export const SITE_MAC_KEY = 'update.siteMac';
 export type PackageChoice = {
@@ -43,7 +46,14 @@ export type PackageChoice = {
    * install over such a Mac (scripts/install.sh), since the public package has none of the site's guards.
    */
   mark?: string;
+  /**
+   * Where the owner's packages are on the update server, under a name nobody can guess (`p-` and 32 hex digits, then
+   * "/"), as its package was built with (build-release.sh, from the release's signing secret). None, or one of another
+   * shape: the channels at the top, as before 0.9.420.
+   */
+  privateRoot?: string;
 };
+const PRIVATE_ROOT = /^p-[0-9a-f]{32}\/$/;
 /** The words of the mark (no site is named: the public installer reads only whether it is there). */
 const MARK_TEXT = 'This Mac takes the private package of CineHarbor: install it with its own installer, never the public one.\n';
 
@@ -61,6 +71,8 @@ export interface UpdateStatus {
   channel: Channel;
   /** Which packages this Mac takes. */
   packages: Packages;
+  /** Where the last check that answered found its channel (stored, so a report after a restart says it); null: none yet. */
+  readFrom: ReadFrom | null;
   /** A version that failed to start and was rolled back; never auto-installed again. */
   rolledBack: string | null;
   /** What the automatic install, or the restart that is due, waits for right now; null when nothing waits. */
@@ -200,18 +212,60 @@ export class Updater {
    * rather than be left with no updates at all.
    */
   private async fetchManifest(channel: Channel): Promise<Manifest> {
-    const url = this.manifestUrl(channel);
-    if (!this.choice.hasSites || !url.includes('/public/')) return http<Manifest>(url, { timeoutMs: 20_000 });
-    try {
-      return await http<Manifest>(url, { timeoutMs: 20_000 });
-    } catch {
-      return http<Manifest>(`${UPDATES_URL}/${channel}/manifest.json`, { timeoutMs: 20_000 });
+    const roots = this.roots();
+    for (let i = 0; ; i++) {
+      try {
+        const m = await http<Manifest>(`${UPDATES_URL}/${roots[i]}${channel}/manifest.json`, { timeoutMs: 20_000 });
+        const from: ReadFrom = roots[i] === 'public/' ? 'public' : roots[i] ? 'own root' : 'top';
+        try {
+          this.store.set(READ_FROM_KEY, from);
+        } catch {
+          /* said again at the next check */
+        }
+        return m;
+      } catch (err) {
+        if (i === roots.length - 1) throw err;
+      }
     }
   }
 
-  /** The address of a channel's manifest for this Mac's packages. */
+  private readFrom(): ReadFrom | null {
+    try {
+      const v = this.store.get<unknown>(READ_FROM_KEY);
+      return v === 'own root' || v === 'top' || v === 'public' ? v : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * The owner's own install command, for a new Mac or a fresh install: his installer under his root. Only on a build with
+   * its root; given by its own route alone (routes/updates.ts), never in `status()`, which State now and the report print.
+   */
+  ownInstaller(): string | null {
+    return this.choice.hasSites && this.ownRoot ? `curl -fsSL ${UPDATES_URL}/${this.ownRoot}install.sh | bash` : null;
+  }
+
+  /** The owner's root, when its package named one of its own shape; else '' (the channels at the top). */
+  private get ownRoot(): string {
+    const r = this.choice.privateRoot ?? '';
+    return PRIVATE_ROOT.test(r) ? r : '';
+  }
+
+  /**
+   * Where this Mac's channels are, in the order asked: the first that answers is read. A public build: public/ only.
+   * The owner's build: its own root, then the top while its root gives nothing (the first release under it). A Mac
+   * moving to the public packages: public/, then its own, so that it is never left with no updates at all.
+   */
+  private roots(): string[] {
+    if (!this.choice.hasSites) return ['public/'];
+    const own = [...new Set([this.ownRoot, ''])];
+    return this.packages === 'public' ? ['public/', ...own] : own;
+  }
+
+  /** The address of a channel's manifest for this Mac's packages (the first asked). */
   manifestUrl(channel: Channel): string {
-    return `${UPDATES_URL}/${this.packages === 'public' ? 'public/' : ''}${channel}/manifest.json`;
+    return `${UPDATES_URL}/${this.roots()[0]}${channel}/manifest.json`;
   }
 
   get autoUpdate(): boolean {
@@ -279,6 +333,7 @@ export class Updater {
       autoUpdate: this.autoUpdate,
       channel: this.channel,
       packages: this.packages,
+      readFrom: this.readFrom(),
       rolledBack: this.rolledBack(),
       waitingFor: this.waitingFor(),
     };

@@ -10,9 +10,10 @@
  *   Rule B: a change whose Origin is not Core's own address is refused. A change with no Origin at all is the Android
  *   app's own code, the menu bar, curl or a test: those are not browsers, and no page can send a change without one.
  *
- * Both rules only report in this release (`HOST_RULE_DEFAULT`, `ORIGIN_RULE_DEFAULT`): they count what they would refuse
- * and refuse nothing. 0.9.415 enforced Rule B and the owner's Android app showed a black screen away from home (10 Dec);
- * until the reports show which request it refused, nothing is refused.
+ * Rule A only reports (`HOST_RULE_DEFAULT`): it counts what it would refuse and refuses nothing. Rule B refuses from
+ * 0.9.424 (`ORIGIN_RULE_DEFAULT`). It reported only from 0.9.416 to 0.9.423: 0.9.415 enforced it, and the owner's
+ * Android app showed a black screen away from home (10 Dec). The cause turned out to be a macOS permission window that
+ * held Core's thread (system/stallwatch.ts), not this check, and three days of reports had nothing it would have refused.
  *
  * Nothing is asked of the owner: every address the owner uses is accepted as it is. A refusal is counted and said
  * once an hour in the log (by its kind and the SHAPE of the address, never the address), and on the "State now" line.
@@ -41,8 +42,12 @@ const NO_ACCESS_RECENT_MS = 24 * 60 * 60_000;
 export type HostRuleMode = 'report' | 'enforce';
 export const HOST_RULE_DEFAULT: HostRuleMode = 'report';
 export const HOST_RULE_MODE_KEY = 'hostguard.mode';
-/** Rule B (a change from another site) only reports too, since 0.9.416; `hostguard.originMode` overrides it on one Mac. */
-export const ORIGIN_RULE_DEFAULT: HostRuleMode = 'report';
+/**
+ * Rule B (a change from another site) refuses from 0.9.424: it only reported from 0.9.416 to 0.9.423, and the owner's
+ * reports of those three days had nothing it would have refused (his app, his browser, at home and away).
+ * `hostguard.originMode` = "report" turns it back to counting only on one Mac.
+ */
+export const ORIGIN_RULE_DEFAULT: HostRuleMode = 'enforce';
 export const ORIGIN_RULE_MODE_KEY = 'hostguard.originMode';
 /** At most this many shapes of names kept for "would refuse a page on its own address". */
 const OWN_WOULD_MAX = 8;

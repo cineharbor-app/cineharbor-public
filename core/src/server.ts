@@ -224,6 +224,8 @@ export async function buildServer(db: Db, { logger = true } = {}) {
     hasSites: sites().length > 0,
     siteInUse: () => siteInUse({ secrets: secrets.get(), get: (k) => updateStore.get(k) }),
     mark: path.join(DATA_DIR, 'private-packages'),
+    // The owner's root on the update server, which the launcher reads from the package (build-release.sh).
+    privateRoot: process.env.CINEHARBOR_PACKAGES_ROOT,
   });
   const imports = new ImportWatcher(stack, settings, new StateStore(db));
   // One listener for every scan asked of Plex (new arrivals, a subtitle file added later, titles moved

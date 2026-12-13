@@ -200,3 +200,119 @@ test('the sites together: set up when any says so, not when every one says no, c
     }
   }
 });
+
+// ── The owner's packages under a name nobody can guess (0.9.420) ──
+
+const ROOT = `p-${'ab12'.repeat(8)}/`;
+
+test("the owner's build asks the channels under its own root, the name its package was built with", async (t) => {
+  const s = site();
+  t.after(s.restore);
+  const { u, store } = updater({ hasSites: true, siteInUse: () => true, privateRoot: ROOT } as never);
+  await u.check();
+  store.set('update.channel', 'beta');
+  await u.check();
+  assert.deepEqual(s.asked, [`/${ROOT}stable/manifest.json`, `/${ROOT}beta/manifest.json`]);
+});
+
+test('a root that is not of its own shape is not used: the channels at the top are', async (t) => {
+  const s = site();
+  t.after(s.restore);
+  for (const bad of ['public/', '../x/', 'p-short/', `p-${'AB12'.repeat(8)}/`, ROOT.slice(0, -1)]) {
+    const { u } = updater({ hasSites: true, siteInUse: () => true, privateRoot: bad } as never);
+    await u.check();
+  }
+  assert.ok(s.asked.every((p) => p === '/stable/manifest.json'), s.asked.join(' '));
+});
+
+test("while its own root gives nothing (the first release under it, a run cut), the owner's build asks the channels at the top", async (t) => {
+  const asked: string[] = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (url: string | URL) => {
+    const p = new URL(String(url)).pathname;
+    asked.push(p);
+    if (p.startsWith(`/${ROOT}`)) return new Response('not found', { status: 404 });
+    return new Response(JSON.stringify(manifest('0.2.0')), { status: 200 });
+  }) as typeof fetch;
+  t.after(() => (globalThis.fetch = real));
+  const { u } = updater({ hasSites: true, siteInUse: () => true, privateRoot: ROOT } as never);
+  assert.equal((await u.check())?.version, '0.2.0');
+  assert.deepEqual(asked, [`/${ROOT}stable/manifest.json`, '/stable/manifest.json']);
+});
+
+test('a Mac moving to the public packages whose public channel gives nothing asks its own root, then the top', async (t) => {
+  const asked: string[] = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (url: string | URL) => {
+    const p = new URL(String(url)).pathname;
+    asked.push(p);
+    if (!p.startsWith('/stable')) return new Response('not found', { status: 404 });
+    return new Response(JSON.stringify(manifest('0.2.0')), { status: 200 });
+  }) as typeof fetch;
+  t.after(() => (globalThis.fetch = real));
+  const { u } = updater({ hasSites: true, siteInUse: () => false, privateRoot: ROOT } as never);
+  assert.equal((await u.check())?.version, '0.2.0');
+  assert.deepEqual(asked, ['/public/stable/manifest.json', `/${ROOT}stable/manifest.json`, '/stable/manifest.json']);
+});
+
+test('the report says where the last check found its channel: the own root, the top, or the public channels', async (t) => {
+  let rootUp = true;
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (url: string | URL) => {
+    const p = new URL(String(url)).pathname;
+    if (p.startsWith(`/${ROOT}`) && !rootUp) return new Response('not found', { status: 404 });
+    return new Response(JSON.stringify(manifest('0.2.0')), { status: 200 });
+  }) as typeof fetch;
+  t.after(() => (globalThis.fetch = real));
+  const store = new StateStore(openDb(':memory:'));
+  const u = new Updater(store, '/nonexistent', pub, { hasSites: true, siteInUse: () => true, privateRoot: ROOT });
+  await u.check();
+  assert.equal(u.status().readFrom, 'own root');
+  rootUp = false;
+  await u.check();
+  assert.equal(u.status().readFrom, 'top');
+  // Kept across a restart: a report made right after one says where the last check read.
+  assert.equal(new Updater(store, '/nonexistent', pub, { hasSites: true, siteInUse: () => true, privateRoot: ROOT }).status().readFrom, 'top');
+  const p = new Updater(new StateStore(openDb(':memory:')), '/nonexistent', pub, { hasSites: false, siteInUse: () => null });
+  await p.check();
+  assert.equal(p.status().readFrom, 'public');
+});
+
+test("State now's Updates line says where the last check read, and a Mac on the public packages, from the updater's own status", async () => {
+  const { readStateNow } = await import('../src/system/statenow.ts');
+  const parts = (status: Record<string, unknown>) => ({
+    state: { get: () => null },
+    stack: { holds: () => [] as string[], status: async () => ({ phase: 'ready' }) },
+    updater: { status: () => ({ state: 'idle', channel: 'beta', ...status }) },
+    organizer: { status: () => ({ phase: 'idle' }) },
+  });
+  const line = async (s: Record<string, unknown>) => (await readStateNow(parts(s) as never)).find((l) => l.machine === 'Updates')!;
+  const own = await line({ packages: 'private', readFrom: 'own root' });
+  assert.equal(own.detail, 'read from its own root');
+  const pub2 = await line({ packages: 'public', readFrom: 'public' });
+  assert.match(pub2.state, /the public packages/);
+  assert.equal(pub2.detail, 'read from the public channels');
+});
+
+test("the owner's own install command is given only by its own route, and only on a build with its root: never in the status, State now or the report", async () => {
+  const Fastify = (await import('fastify')).default;
+  const { updateRoutes } = await import('../src/routes/updates.ts');
+  const make = async (choice: object) => {
+    const app = Fastify();
+    const u = new Updater(new StateStore(openDb(':memory:')), '/nonexistent', pub, choice as never);
+    await app.register(updateRoutes, { updater: u });
+    return { app, u };
+  };
+  const own = await make({ hasSites: true, siteInUse: () => true, privateRoot: ROOT });
+  const r = await own.app.inject({ url: '/api/update/own-installer' });
+  assert.equal(r.statusCode, 200);
+  const cmd = r.json().command as string;
+  assert.match(cmd, new RegExp(`^curl -fsSL https://\\S+/${ROOT}install\\.sh \\| bash$`));
+  // The root is in no other answer: the status (which the report and State now print) leaves it out.
+  assert.ok(!JSON.stringify(own.u.status()).includes(ROOT.slice(0, -1)));
+  assert.ok(!(await own.app.inject({ url: '/api/update/status' })).body.includes(ROOT.slice(0, -1)));
+  for (const choice of [{ hasSites: false, siteInUse: () => null }, { hasSites: true, siteInUse: () => true }, { hasSites: true, siteInUse: () => true, privateRoot: 'x/' }]) {
+    const { app } = await make(choice);
+    assert.deepEqual((await app.inject({ url: '/api/update/own-installer' })).json(), { command: null });
+  }
+});

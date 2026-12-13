@@ -620,3 +620,22 @@ test("the public installer refuses a Mac that takes the owner's packages, before
   assert.equal(ownerRun.status, 0, ownerRun.out);
   assert.equal(m.installed(), '1.2.3');
 });
+
+test("the owner's package carries its root for Core and for its installer, and only one of its own shape", () => {
+  const build = fs.readFileSync(path.join(root, 'scripts', 'build-release.sh'), 'utf8');
+  assert.match(build, /\[\[ "\$PRIVATE_ROOT" =~ \^p-\[0-9a-f\]\{32\}\/\$ \]\]/);
+  assert.match(build, /> "\$STAGE\/PACKAGES_ROOT"/);
+  assert.match(build, /export CINEHARBOR_PACKAGES_ROOT="\$\(cat "\$HERE\/PACKAGES_ROOT"/);
+});
+
+test("the owner's installer, built with its root, takes the channel under that root", () => {
+  const m = mac();
+  const tar = m.pack('1.2.3');
+  const rootName = `p-${'0f'.repeat(16)}/`;
+  const own = path.join(m.dir, 'install-owner.sh');
+  fs.writeFileSync(own, fs.readFileSync(path.join(m.dir, 'install.sh'), 'utf8').replace(/^PACKAGES_ROOT=""$/m, `PACKAGES_ROOT="${rootName}"`), { mode: 0o755 });
+  m.manifest('1.2.3', tar, `${rootName}stable/manifest.json`);
+  const r = m.run({}, { file: own });
+  assert.equal(r.status, 0, r.out);
+  assert.ok(r.calls.includes(`curl ${HOST}/${rootName}stable/manifest.json`), r.calls.join('\n'));
+});

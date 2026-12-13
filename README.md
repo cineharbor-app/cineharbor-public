@@ -50,6 +50,12 @@ if it is closed), then starts CineHarbor at http://localhost:8480. The full guid
 - **It updates by itself.** New versions come, signed, from the maintainer's update server, and are installed
   automatically.
 
+## Help
+
+Questions, problems and ideas: open an issue at
+[github.com/cineharbor-app/cineharbor-public/issues](https://github.com/cineharbor-app/cineharbor-public/issues), with the
+system log attached (Settings → System log → Download system log; look it over first for anything you would rather not share).
+
 ## Licence
 
 MIT: see [LICENSE](LICENSE). The sample files under `core/test/fixtures/pgs/` are third-party test samples (from
@@ -96,6 +102,10 @@ curl -fsSL https://updates.cineharbor.app/install.sh | bash
 - **אין סיסמה.** ‏CineHarbor מקשיב ברשת הביתית, וכל מי שמחובר לרשת הזאת יכול לפתוח אותו ולהשתמש בו. לא חושפים את הכתובת שלו לאינטרנט בלי כניסה עם זיהוי לפניה. במדריך ההתקנה יש דרך אחת לעשות את זה.
 - **הוא מוריד לבד.** הורדה אוטומטית של סרטים חדשים ושל פרקים חדשים פועלת מההתחלה, בלי לשאול בכל פעם, ואפשר לכבות אותה בהגדרות. מומלץ מאוד להשתמש ב-VPN: בלעדיו, מי שמשתף את אותו קובץ רואה את כתובת הבית.
 - **הוא מתעדכן לבד.** גרסאות חדשות מגיעות, חתומות, משרת העדכונים של המתחזק, ומותקנות אוטומטית.
+
+### עזרה
+
+שאלות, תקלות והצעות: פותחים דיווח (Issue) ב-[github.com/cineharbor-app/cineharbor-public/issues](https://github.com/cineharbor-app/cineharbor-public/issues), ומצרפים את יומן המערכת (הגדרות ← יומן מערכת ← הורד יומן מערכת). כדאי לעבור עליו קודם ולבדוק שאין בו משהו שלא רוצים לשתף.
 
 ### רישיון
 

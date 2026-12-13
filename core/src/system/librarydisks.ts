@@ -18,7 +18,7 @@ import type { StackManager } from '../stack/manager.ts';
 import type { StateStore } from '../discovery/candidates.ts';
 import { diskMount, diskSlug, LIBRARY } from '../stack/layout.ts';
 import { diskInfo, externalPartitions, holdsLibrary, libraryCopy, listDisks, listUnmounted, makeDirOnDisk, namesTaken, readCopy, readDiskList, sameVolumeId, volumeMounted, type Disk, type ListedVolume, type Unmounted } from './disks.ts';
-import { supportsHardlinks } from './hardlinks.ts';
+import { hardlinksWork } from './hardlinks.ts';
 import { plexRunning, quitPlex, startPlex } from './plexapp.ts';
 import { toHostPath } from '../notify/imports.ts';
 import { ViewingHeld } from './viewingjobs.ts';
@@ -343,8 +343,11 @@ export class LibraryDisks {
    */
   private silentSince = new Map<string, { key: string; since: number }>();
   private silentLong = 10 * 60_000;
-  /** Whether the library disk keeps hard links (it writes and removes a test file on it). */
-  private hardlinks = supportsHardlinks;
+  /**
+   * Whether the library disk keeps hard links (it writes and removes a test file on it): off Core's own thread, with a
+   * limit (system/hardlinks.ts; null: could not tell in time, said as not known).
+   */
+  private hardlinks: (root: string, limitMs?: number) => Promise<boolean | null> | boolean | null = hardlinksWork;
   /**
    * Gives a library disk back as "<name> 1" its name back; answers those still under another name. Waits 3
    * seconds after each rename, not the engines' 10 (a request must answer within seconds).
@@ -408,6 +411,9 @@ export class LibraryDisks {
       shows: shows.filter((s) => diskOf(s.path, slugs) === slug).length,
       itemsBytes: [...movies, ...shows].filter((x) => diskOf(x.path, slugs) === slug).reduce((n, x) => n + this.size(x), 0),
     });
+    // The main disk's hard links, asked once for this list, before its rows are made.
+    const mainRoot = st.libraryRoot;
+    const mainLinks = mainRoot && volumeMounted(mainRoot) && !!mountOf(mainRoot) && !this.stack.refusesLibraryDisk() ? await this.hardlinks(mainRoot, 5_000) : null;
     const entry = (slug: string, name: string, root: string, dl?: Pick<LibraryDisk, 'downloads' | 'parked'>) => {
       const d = mountOf(root);
       const mounted = volumeMounted(root) && !!d;
@@ -421,7 +427,7 @@ export class LibraryDisks {
         sizeBytes: d?.sizeBytes ?? 0,
         freeBytes: d?.availableBytes ?? 0,
         // Never while the engines' start refuses the disk at the library's path: nothing of ours writes to it.
-        hardlinks: mounted && slug === 'main' && !this.stack.refusesLibraryDisk() ? this.hardlinks(root) : null,
+        hardlinks: mounted && slug === 'main' ? mainLinks : null,
         // Its own downloads (docs 6.25): Main always takes them; another disk by its saved state, and why it is parked.
         downloads: slug === 'main' ? 'on' : (dl?.downloads ?? 'off'),
         parked: slug === 'main' ? null : (dl?.parked?.why ?? null),

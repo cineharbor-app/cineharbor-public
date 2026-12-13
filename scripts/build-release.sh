@@ -30,6 +30,13 @@ if compgen -G "$ROOT/core/src/sites/*/" > /dev/null; then PACKAGES="private"; el
 if [[ "$PACKAGES" == public ]]; then
   sed -i.bak 's|^PACKAGES_ROOT=""$|PACKAGES_ROOT="public/"|' "$STAGE/install.sh" && rm -f "$STAGE/install.sh.bak"
   grep -qx 'PACKAGES_ROOT="public/"' "$STAGE/install.sh" || { echo "The public package's installer does not name the public packages" >&2; exit 1; }
+elif [[ -n "${PRIVATE_ROOT:-}" ]]; then
+  # The owner's packages under a name nobody can guess (the release makes it from its signing secret): written into
+  # the package, where the launcher hands it to Core (updater.ts, `privateRoot`), and into its installer. Never printed.
+  [[ "$PRIVATE_ROOT" =~ ^p-[0-9a-f]{32}/$ ]] || { echo "PRIVATE_ROOT is not of its shape (p- and 32 hex digits, then /)" >&2; exit 1; }
+  printf '%s\n' "$PRIVATE_ROOT" > "$STAGE/PACKAGES_ROOT"
+  sed -i.bak "s|^PACKAGES_ROOT=\"\"\$|PACKAGES_ROOT=\"$PRIVATE_ROOT\"|" "$STAGE/install.sh" && rm -f "$STAGE/install.sh.bak"
+  grep -qx "PACKAGES_ROOT=\"$PRIVATE_ROOT\"" "$STAGE/install.sh" || { echo "The owner's installer does not name its root" >&2; exit 1; }
 fi
 echo "==> The $PACKAGES package"
 
@@ -92,6 +99,8 @@ if [ ! -x "$NODE" ] || ! cmp -s "$HERE/bin/node" "$NODE"; then
 fi
 
 export CINEHARBOR_VERSION="$(cat "$HERE/VERSION")"
+# The owner's root on the update server, when the package was built with one (updater.ts, `privateRoot`).
+export CINEHARBOR_PACKAGES_ROOT="$(cat "$HERE/PACKAGES_ROOT" 2> /dev/null || true)"
 export CINEHARBOR_PUBLIC_DIR="$HERE/app/public"
 export CINEHARBOR_APP_DIR="$APP_DIR"
 exec "$NODE" --disable-warning=ExperimentalWarning "$HERE/app/cineharbor.mjs" "$@"

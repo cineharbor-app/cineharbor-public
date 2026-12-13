@@ -1651,6 +1651,13 @@ export default [
     overrides: {},
   },
   {
+    name: 'settings/updates-own-installer',
+    description: "The Updates card of the owner's build, which has its own place on the update server: its install command for a new Mac, with a Copy button (GET /api/update/own-installer; a made-up root)",
+    route: '/settings',
+    focus: 'updates.title',
+    overrides: { '/api/update/own-installer': { command: `curl -fsSL https://updates.example.test/p-${'0'.repeat(32)}/install.sh | bash` } },
+  },
+  {
     name: 'settings/updates-early-on',
     description: 'The Updates card of a Mac that gets new versions before everyone else (the box ticked)',
     route: '/settings',

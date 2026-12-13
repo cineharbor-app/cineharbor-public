@@ -149,6 +149,7 @@ export default function UpdatesPanel() {
         </div>
       )}
       {s.lastCheck && <p className="text-muted text-xs">{t('updates.lastCheck', { when: new Date(s.lastCheck).toLocaleString(i18n.language) })}</p>}
+      <OwnInstaller />
       <History current={s.current} />
     </div>
   );
@@ -204,6 +205,38 @@ function History({ current }: { current: string }) {
             </li>
           ))}
         </ol>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The owner's own install command, for a new Mac or a fresh install (GET /api/update/own-installer): only a build with its
+ * own place on the update server has one. Asked once; nothing shown when there is none or no answer.
+ */
+function OwnInstaller() {
+  const { t } = useTranslation();
+  const [command, setCommand] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    fetch('/api/update/own-installer')
+      .then((r) => (r.ok ? (r.json() as Promise<{ command?: unknown }>) : null))
+      .then((j) => setCommand(typeof j?.command === 'string' ? j.command : null))
+      .catch(() => setCommand(null));
+  }, []);
+  if (!command) return null;
+  const copy = navigator.clipboard?.writeText ? () => navigator.clipboard.writeText(command).then(() => setCopied(true), () => setCopied(false)) : undefined;
+  return (
+    <div className="border-line space-y-1 rounded-lg border p-2" data-own-installer>
+      <p className="font-medium">{t('updates.ownInstaller.title')}</p>
+      <p className="text-muted text-xs">{t('updates.ownInstaller.help')}</p>
+      <code dir="ltr" className="block overflow-x-auto rounded bg-black/30 p-2 text-xs break-all select-all">
+        {command}
+      </code>
+      {copy && (
+        <button type="button" className="border-line rounded-lg border px-3 py-1 text-xs" onClick={() => void copy()}>
+          {copied ? t('updates.ownInstaller.copied') : t('updates.ownInstaller.copy')}
+        </button>
       )}
     </div>
   );

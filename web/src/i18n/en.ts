@@ -1051,6 +1051,12 @@ Removing them now breaks the site's rules. Better to let them finish and seed. R
     languages: { he: 'Hebrew', en: 'English' },
   },
   updates: {
+    ownInstaller: {
+      title: 'Your own install command',
+      help: 'For a new Mac, or to install again from scratch: paste it in the Terminal of that Mac. It installs your package, not the public one. Keep a copy somewhere else too (a note on the phone): it is shown only here.',
+      copy: 'Copy',
+      copied: 'Copied',
+    },
     title: 'Updates',
     current: 'Installed version',
     available: 'CineHarbor for Mac {{v}} is available',

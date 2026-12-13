@@ -180,6 +180,8 @@ export function baseFixtures({ lang, now }) {
     'PATCH /api/settings': (req) => ({ ...s, ...(req.body ?? {}) }),
     '/api/version': { version: VERSION },
     '/api/update/status': updateStatus(now),
+    // A build with no root of its own on the update server (the public one, a home build): no install command of its own.
+    '/api/update/own-installer': { command: null },
     '/api/vpn/status': { enabled: true, connected: true, ip: '203.0.113.10', country: 'Switzerland', forwardedPort: 51413 },
     '/api/tvs/now': [],
     '/api/tvs': TVS,

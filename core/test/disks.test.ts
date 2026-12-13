@@ -47,14 +47,29 @@ test('read-only NTFS disk is flagged and never suggested', () => {
 });
 
 test('hardlink support detection on a normal filesystem', async () => {
-  const { supportsHardlinks } = await import('../src/system/hardlinks.ts');
+  const { hardlinksWork } = await import('../src/system/hardlinks.ts');
   const fs = await import('node:fs');
   const os = await import('node:os');
   const path = await import('node:path');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ch-link-'));
-  assert.equal(supportsHardlinks(dir), true);
+  assert.equal(await hardlinksWork(dir), true);
   assert.deepEqual(fs.readdirSync(dir), [], 'test files cleaned up');
-  assert.equal(supportsHardlinks(path.join(dir, 'missing')), false);
+  assert.equal(await hardlinksWork(path.join(dir, 'missing')), false);
+});
+
+test('a hardlink look whose write macOS holds (a permission window on the screen) does not hold Core: it answers "could not tell" at its limit (13 Dec 2026)', async (t) => {
+  const { hardlinksWork } = await import('../src/system/hardlinks.ts');
+  const fs = await import('node:fs');
+  const real = fs.promises.writeFile;
+  fs.promises.writeFile = (() => new Promise(() => {})) as never;
+  t.after(() => (fs.promises.writeFile = real));
+  let ticked = false;
+  const timer = setTimeout(() => (ticked = true), 20);
+  const started = Date.now();
+  assert.equal(await hardlinksWork('/somewhere', 150), null);
+  assert.ok(ticked, "Core's own thread went on meanwhile");
+  assert.ok(Date.now() - started < 2000);
+  clearTimeout(timer);
 });
 
 test('host VPN detection reads connected VPN services only', async () => {

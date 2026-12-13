@@ -347,6 +347,49 @@ export async function importMatchedById(engine: ArrClient, records: QueueRec[], 
   return n;
 }
 
+/**
+ * A finished download whose one video file has no extension (13 Dec 2026: a film's release named its file "… KLRK)"):
+ * the engine refuses it for ever ("Invalid video file, unsupported extension: ''"). Its first bytes say what it is
+ * (Matroska, or an MP4 box): it is given that extension inside the torrent (qBittorrent renames the file and goes on
+ * seeding it, piece for piece the same), once per download per run of Core, and the engine's next look takes it.
+ * Nothing is renamed on a guess: first bytes of no known video, a file that could not be read, more than one big file,
+ * or a file under 200 MB.
+ */
+export type VideoExtDeps = {
+  files: (hash: string) => Promise<{ name: string; size?: number }[]>;
+  savePath: (hash: string) => Promise<string | null>;
+  hostPath: (containerPath: string) => string | null;
+  head: (hostPath: string) => Promise<Buffer | null>;
+  rename: (hash: string, oldPath: string, newPath: string) => Promise<unknown>;
+};
+const NO_EXT = /unsupported extension:\s*''/i;
+const HAS_EXT = /\.[a-z0-9]{2,4}$/i;
+export async function addVideoExtension(d: VideoExtDeps, records: QueueRec[], tried: Set<string>, log: (m: string) => void): Promise<number> {
+  let n = 0;
+  for (const r of records) {
+    if (!r.downloadId || !/^import(Blocked|Pending)$/.test(r.trackedDownloadState ?? '') || !NO_EXT.test(JSON.stringify(r.statusMessages ?? []))) continue;
+    const hash = r.downloadId.toLowerCase();
+    if (tried.has(hash)) continue;
+    tried.add(hash);
+    const files = await d.files(hash).catch(() => null);
+    const big = (files ?? []).filter((f) => (f.size ?? 0) >= 200 * 1024 ** 2);
+    if (big.length !== 1 || HAS_EXT.test(big[0].name.split('/').pop() ?? '')) continue;
+    const save = await d.savePath(hash).catch(() => null);
+    const host = save ? d.hostPath(`${save.replace(/\/+$/, '')}/${big[0].name}`) : null;
+    const head = host ? await d.head(host).catch(() => null) : null;
+    const ext = !head || head.length < 12 ? null : head.readUInt32BE(0) === 0x1a45dfa3 ? 'mkv' : head.subarray(4, 8).toString('latin1') === 'ftyp' ? 'mp4' : null;
+    if (!ext) {
+      log(`A finished download's video has no extension, and its first bytes did not say what it is (or could not be read): left as it is: ${r.title}`);
+      continue;
+    }
+    const ok = await d.rename(hash, big[0].name, `${big[0].name}.${ext}`).then(() => true, () => false);
+    log(ok ? `A finished download's video had no extension: named .${ext} (its first bytes say so), so the engine can take it: ${r.title}` : `A finished download's video has no extension; naming it .${ext} failed, tried again at the next run of Core: ${r.title}`);
+    if (ok) n++;
+    else tried.delete(hash);
+  }
+  return n;
+}
+
 /** Where the name fix (stage `qb-names`) saves a torrent it stopped, until its start was asked and did not fail. */
 export const NAMES_STOPPED = 'stalled.namesStopped';
 /** A torrent the name fix stopped: its hash, its name (for State now and the log), and when (ms). */
@@ -452,6 +495,7 @@ export function startStalledCleaner(
   const rechecked = new Set<string>();
   /** Downloads already handled once (per run of the app): a manual import tried, a skip reason logged. */
   const manualTried = new Set<string>();
+  const extTried = new Set<string>();
   let stage = 'start';
   let running = false;
   /**
@@ -689,6 +733,33 @@ export function startStalledCleaner(
         // The Movie"): Radarr knows which movie it is (it grabbed it for that movie) yet asks for a manual
         // import. Import the main video file for that movie, once per download.
         if (kind === 'movie' && q) await importMatchedById(engine, q.records, manualTried, log);
+        // A finished download whose one video has no extension: given the one its first bytes say (13 Dec 2026).
+        if (q)
+          await addVideoExtension(
+            {
+              files: (h) => e.qbit.files(h),
+              // Only a torrent on a disk that is there (a folder in a gone disk's place is the Mac's own disk): else nothing is read.
+              savePath: async (h) => {
+                const t = listed.find((x) => x.hash.toLowerCase() === h);
+                return t && onItsDisk(t) ? (t.save_path ?? null) : null;
+              },
+              hostPath: (p) => (root ? toHostPath(p, root) : null),
+              head: async (p) => {
+                const fh = await fs.promises.open(p, 'r');
+                try {
+                  const b = Buffer.alloc(12);
+                  const { bytesRead } = await fh.read(b, 0, 12, 0);
+                  return b.subarray(0, bytesRead);
+                } finally {
+                  await fh.close();
+                }
+              },
+              rename: (h, a2, b2) => e.qbit.renameFile(h, a2, b2),
+            },
+            q.records,
+            extTried,
+            log,
+          );
         // Finished, every episode already in the library, but Sonarr keeps it "blocked" forever because of
         // files it cannot place (specials named like a season). Release it from the queue: private site torrents
         // keep seeding (removed by the seeding guard once the site's rules are met), others go with their copy.

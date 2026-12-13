@@ -2,7 +2,7 @@
   "name": "cineharbor",
   "private": true,
   "license": "MIT",
-  "version": "0.9.419",
+  "version": "0.9.425",
   "workspaces": ["core", "web"],
   "engines": { "node": ">=22.13" },
   "scripts": {
